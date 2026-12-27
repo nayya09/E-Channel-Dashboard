@@ -270,12 +270,15 @@ async function ambil(k){const f=await idbGet('upload:'+{akt:'activation',mer:'me
 function tambahTombol(teks,aksi){const b=document.createElement('button');b.type='button';b.className='btn g admin-only';b.textContent=teks;b.onclick=aksi;$('.adminbar').appendChild(b);return b}
 const kolom=document.createElement('input');kolom.id='tok';kolom.type='password';kolom.className='admin-only';kolom.placeholder='Tempel token GitHub';kolom.autocomplete='off';$('.adminbar').appendChild(kolom);
 try{kolom.value=localStorage.getItem('bsn-token')||''}catch(e){}
-const info=document.createElement('span');info.className='status admin-only';info.setAttribute('role','status');
-const kabar=t=>info.textContent=t;let yakin=false;
+const info=document.createElement('div');info.className='admin-only';info.setAttribute('role','status');
+info.style.cssText='width:100%;padding:12px 24px;background:#FBF3D9;color:#5C4300;font-weight:700';
+info.textContent='Setelah upload, klik Simpan ke Server supaya viewer bisa melihat. Data yang dikirim terbuka untuk umum (dummy saja).';
+const kabar=t=>info.textContent=t;
+const simpanLokal=saveUpload;
+saveUpload=async(...a)=>{await simpanLokal(...a);kabar('Upload tersimpan di browser ini, tapi BELUM terlihat viewer. Klik Simpan ke Server.')};
 const simpan=tambahTombol('Simpan ke Server',async()=>{if(!ADMIN)return;
  const token=kolom.value.trim();if(!token)return kabar('Tempel token di kolom dulu.');
- if(!yakin){yakin=true;return kabar('Data akan terbuka untuk umum (dummy saja). Klik Simpan ke Server sekali lagi.')}
- yakin=false;try{localStorage.setItem('bsn-token',token)}catch(e){}
+ try{localStorage.setItem('bsn-token',token)}catch(e){}
  kabar('Menyimpan...');
  simpan.disabled=true;simpan.textContent='Menyimpan...';
  try{await muat;if(gagalMuat)throw Error('Data lama gagal dimuat. Muat ulang halaman dulu.');
@@ -289,9 +292,9 @@ const simpan=tambahTombol('Simpan ke Server',async()=>{if(!ADMIN)return;
   const r=await fetch(API,{method:'PUT',headers:H,body:JSON.stringify({message:'Update data dashboard',content,sha})});
   if(!r.ok)throw Error('Gagal menyimpan ('+r.status+'). Cek izin token: Contents harus Read and write.');
   PUB=JSON.parse(JSON.stringify(p));refreshLastUpload();
-  kabar('Tersimpan. Viewer bisa melihat dalam 1-2 menit setelah refresh.');
- }catch(e){kabar(e.message)}finally{simpan.disabled=false;simpan.textContent='Simpan ke Server'}});
-$('.adminbar').appendChild(info);
+  kabar('BERHASIL tersimpan di server ('+new Date(p.at).toLocaleString('id-ID')+'). Viewer: tunggu 1-2 menit lalu refresh.');
+ }catch(e){kabar('BELUM tersimpan: '+e.message)}finally{simpan.disabled=false;simpan.textContent='Simpan ke Server'}});
+$('.top').after(info);
 
 const statusAsli=refreshLastUpload;
 refreshLastUpload=async()=>{if(ADMIN)return statusAsli();await muat;
