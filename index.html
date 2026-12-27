@@ -105,7 +105,7 @@ const FT=[['aktivasi','Rekap Aktivasi ETB Bale Syariah','Rekapitulasi dan evalua
 ['qris','Dashboard Transaksi QRIS','Monitoring jumlah transaksi (TRX) dan sales volume (SV) QRIS per tahun, bulan, dan cabang.',1],
 ['','Target Akuisisi E-Channel','Target dan prediksi akuisisi, transaksi, dan volume per cabang.',0]];
 function hub(){set(`<section class=hero><div><h1>Pilih fitur dashboard</h1><p>Satu pintu untuk semua monitoring dan perhitungan reward. Pilih fitur yang ingin dibuka.</p></div></section>
-<div class=w><p class=m>Mode demo: upload tersimpan hanya di browser ini. Password di HTML tidak melindungi data dari pengguna yang dapat membuka file.</p><div class=grid style="margin-top:-20px">${FT.map(([k,t,d,r])=>r?`<a class=f href="#${k}"><h3>${t}</h3><p>${d}</p><i>Buka dashboard</i></a>`:`<div class="f s"><h3>${t}</h3><p>${d}</p><i style="color:var(--m)">Segera hadir</i></div>`).join('')}</div></div>`)}
+<div class=w><p class=m>Situs ini terbuka untuk umum. Gunakan data dummy saja.</p><div class=grid style="margin-top:-20px">${FT.map(([k,t,d,r])=>r?`<a class=f href="#${k}"><h3>${t}</h3><p>${d}</p><i>Buka dashboard</i></a>`:`<div class="f s"><h3>${t}</h3><p>${d}</p><i style="color:var(--m)">Segera hadir</i></div>`).join('')}</div></div>`)}
 const V={'':hub,aktivasi:pAkt,merchant:pMer,qris:pQris};
 function go(){(V[location.hash.slice(1)]||hub)();scrollTo(0,0)}addEventListener('hashchange',go);
 
@@ -242,9 +242,61 @@ function drawQ(){const{mons,rows:R}=Q,{y,mo,br}=QF,F=br?R.filter(r=>r.b===br):R,
  table($('#t1'),[{k:'m',l:'Merchant'},{k:'b',l:'Cabang'},{k:tk,l:'TRX',n:1,f:r=>nf(r[tk])},{k:sk,l:'SV',n:1,f:r=>rp(r[sk])}],top,10);
  table($('#t2'),[{k:'b',l:'Cabang'},{k:'mer',l:'Merchant',n:1},{k:'trx',l:'TRX',n:1,f:r=>nf(r.trx)},{k:'sv',l:'SV',n:1,f:r=>rp(r.sv)}],BR,10)}
 
-updateAdminControls();
-refreshLastUpload().catch(e=>{$('#lastUpload').textContent='Gagal membaca status upload: '+e.message;console.error(e)});
-go();
+/* ===== Simpan ke Server: data.json di repository GitHub ===== */
+const API='https://api.github.com/repos/nayya09/E-Channel-Dashboard/contents/data.json';
+let PUB=null,gagalMuat=false;
+const muat=fetch('data.json?t='+Date.now(),{cache:'no-store'})
+ .then(async r=>{if(r.ok)PUB=await r.json();else if(r.status!==404)gagalMuat=true})
+ .catch(()=>{gagalMuat=true});
+const revive=d=>d.map(r=>({...r,ts:r.ts&&new Date(r.ts),tglBuka:r.tglBuka&&new Date(r.tglBuka)}));
+const judul={akt:'Rekap Aktivasi ETB Bale Syariah',mer:'Reward Merchant',qris:'Dashboard Transaksi QRIS'};
+async function lihat(k,h){
+ const kepala=t=>set(`<div class=w><a class=back href="#">‹ Semua fitur</a><h1>${judul[k]}</h1><p class=m>${t}</p><div id=res></div></div>`);
+ kepala('Memuat data...');await muat;
+ if(ADMIN||location.hash.slice(1)!==h)return;
+ const x=PUB&&PUB[k];
+ kepala(x?esc(x.file)+', upload '+new Date(x.at).toLocaleString('id-ID'):gagalMuat?'Gagal memuat data. Coba muat ulang halaman.':'Belum ada data dari admin.');
+ if(!x)return;
+ if(k==='akt')showAkt(revive(x.d));else if(k==='mer')showMer(x.d);else{Q=x.q;QF={y:'2026',mo:'',br:''};drawQ()}}
+for(const[h,k,asli]of[['aktivasi','akt',pAkt],['merchant','mer',pMer],['qris','qris',pQris]])V[h]=()=>ADMIN?asli():lihat(k,h);
 
+/* Upload terbaru di browser admin; kalau tidak ada, pertahankan yang di server */
+async function ambil(k){const f=await idbGet('upload:'+{akt:'activation',mer:'merchant',qris:'qris'}[k]),lama=PUB&&PUB[k]||null;
+ if(!f||(lama&&lama.at>f.at))return lama;const m={file:f.file,at:f.at};
+ if(k==='mer')return{...m,d:procMer(f.data)};
+ if(k==='qris')return{...m,q:procQ(f.data)};
+ const a=await idbGet('src');return a?{...m,d:procForm(f.data,new Map(a.map(v=>[v[0],v])))}:lama}
 
+function tambahTombol(teks,aksi){const b=document.createElement('button');b.type='button';b.className='btn g admin-only';b.textContent=teks;b.onclick=aksi;$('.adminbar').appendChild(b);return b}
+const kolom=document.createElement('input');kolom.id='tok';kolom.type='password';kolom.className='admin-only';kolom.placeholder='Tempel token GitHub';kolom.autocomplete='off';$('.adminbar').appendChild(kolom);
+try{kolom.value=localStorage.getItem('bsn-token')||''}catch(e){}
+const info=document.createElement('span');info.className='status admin-only';info.setAttribute('role','status');
+const kabar=t=>info.textContent=t;let yakin=false;
+const simpan=tambahTombol('Simpan ke Server',async()=>{if(!ADMIN)return;
+ const token=kolom.value.trim();if(!token)return kabar('Tempel token di kolom dulu.');
+ if(!yakin){yakin=true;return kabar('Data akan terbuka untuk umum (dummy saja). Klik Simpan ke Server sekali lagi.')}
+ yakin=false;try{localStorage.setItem('bsn-token',token)}catch(e){}
+ kabar('Menyimpan...');
+ simpan.disabled=true;simpan.textContent='Menyimpan...';
+ try{await muat;if(gagalMuat)throw Error('Data lama gagal dimuat. Muat ulang halaman dulu.');
+  const p={at:Date.now(),akt:await ambil('akt'),mer:await ambil('mer'),qris:await ambil('qris')};
+  if(!p.akt&&!p.mer&&!p.qris)throw Error('Upload data dulu.');
+  const H={Authorization:'Bearer '+token,Accept:'application/vnd.github.object+json'};
+  const lama=await fetch(API+'?t='+Date.now(),{headers:H,cache:'no-store'});
+  if(!lama.ok&&lama.status!==404)throw Error('GitHub menolak ('+lama.status+'). Cek token.');
+  const sha=lama.ok?(await lama.json()).sha:undefined;
+  const content=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([JSON.stringify(p)]))});
+  const r=await fetch(API,{method:'PUT',headers:H,body:JSON.stringify({message:'Update data dashboard',content,sha})});
+  if(!r.ok)throw Error('Gagal menyimpan ('+r.status+'). Cek izin token: Contents harus Read and write.');
+  PUB=JSON.parse(JSON.stringify(p));refreshLastUpload();
+  kabar('Tersimpan. Viewer bisa melihat dalam 1-2 menit setelah refresh.');
+ }catch(e){kabar(e.message)}finally{simpan.disabled=false;simpan.textContent='Simpan ke Server'}});
+$('.adminbar').appendChild(info);
+
+const statusAsli=refreshLastUpload;
+refreshLastUpload=async()=>{if(ADMIN)return statusAsli();await muat;
+ if(!ADMIN)$('#lastUpload').textContent=PUB?'Data per '+new Date(PUB.at).toLocaleString('id-ID'):'Belum ada data'};
+for(const id of['#adminLogin','#adminLogout']){const asli=$(id).onclick;
+ $(id).onclick=()=>{const sebelum=ADMIN;asli();if(sebelum!==ADMIN){refreshLastUpload();go()}}}
+updateAdminControls();refreshLastUpload();go();
 </script></body></html>
