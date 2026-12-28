@@ -282,7 +282,7 @@ async function cek(){await muat;const m=await idbGet('uploadMeta')||{};
  simpan.disabled=![['activation','akt'],['merchant','mer'],['qris','qris']].some(([u,k])=>m[u]&&m[u].at>(PUB?.[k]?.at||0))&&!(m.sourceCif&&m.sourceCif.at>(PUB?.at||0))}
 const info=document.createElement('div');info.className='admin-only';info.setAttribute('role','status');
 info.style.cssText='width:100%;padding:12px 24px;background:#FBF3D9;color:#5C4300;font-weight:700';
-info.textContent='Setelah upload, klik Simpan ke Server supaya viewer bisa melihat. Data yang dikirim terbuka untuk umum (dummy saja).';
+info.textContent='';
 const kabar=t=>info.textContent=t;
 const simpanLokal=saveUpload;
 saveUpload=async(...a)=>{await simpanLokal(...a);kabar('Upload tersimpan di browser ini, tapi BELUM terlihat viewer. Klik Simpan ke Server.');simpan.disabled=false};
