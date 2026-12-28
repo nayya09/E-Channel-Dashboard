@@ -232,7 +232,7 @@ function gambarMer(d){const jml=(a,k)=>a.reduce((x,r)=>x+r[k],0),dapat=d.filter(
  const cab=Object.values(data.reduce((o,r)=>{const c=o[r.cabang]||(o[r.cabang]={cabang:r.cabang,mer:0,trx:0,amt:0,pot:0,rew:0});c.mer++;for(const k of['trx','amt','pot','rew'])c[k]+=r[k];return o},Object.create(null))).sort((a,b)=>b.rew-a.rew||b.amt-a.amt);
  const tiers=[['Rp 250.000.000 ke atas',250e6],['> Rp 200.000.000',200000001],['> Rp 150.000.000',150000001],['> Rp 100.000.000',100000001],['Rp 50.000.000 - Rp 100.000.000',50e6],['Di bawah Rp 50.000.000',0]];
  const K=[['Jumlah merchant',num(d.length)],['Jumlah transaksi',num(jml(d,'trx'))],['Amount transaksi',rp(jml(d,'amt'))],['Merchant dapat reward',num(dapat)],['Merchant tidak dapat reward',num(d.length-dapat)]];
- $('#res').innerHTML=`<div class=band>Reward yang akan diberikan<b>${rp(jml(d,'rew'))}</b>${num(dapat)} merchant dapat reward dari ${num(d.length)} merchant · Potensi reward ${rp(jml(d,'pot'))}</div>
+ $('#res').innerHTML=`<div class=band>Reward yang akan diberikan<b>${rp(jml(d,'rew'))}</b>${num(dapat)} merchant dapat reward dari ${num(d.length)} merchant · </div>
  <div class=k>${K.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
  <div class=tabs>${['Ringkasan','Per Cabang','Detail Merchant'].map((t,i)=>`<button data-t=${i} class="${i?'':'on'}">${t}</button>`).join('')}<button class="btn g" id=ex style="margin-left:auto">Unduh Excel</button></div>
  <div class=pn><div class=g2><div class=c><b>10 merchant transaksi terbesar</b><div class=ch style="height:340px"><canvas id=cm></canvas></div></div>
