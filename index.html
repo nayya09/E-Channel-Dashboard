@@ -224,6 +224,8 @@ function procMer(r){if(r.agg)return r.agg;const hi=r.findIndex(x=>x.some(v=>Stri
   if(!nama||/^(grand )?total\b/i.test(nama))continue;
   const bulan=iB<0?0:noBulan(x[iB]),tahun=iY<0?0:toNum(x[iY]),k=tahun+'|'+bulan+'|'+nama.toUpperCase();let g=G.get(k);if(!g){g={merchant:nama,bulan,tahun,cabang:'',trx:0,amt:0,saldo:0};G.set(k,g)}
   const c=iC<0?'':String(x[iC]??'').trim();if(!g.cabang&&c!=='#N/A')g.cabang=c;
+    let iR=h.findIndex(c=>c.includes('rek')&&c.includes('syariah'));if(iR<0)iR=h.findIndex(c=>/^(no\.? )?rek(ening)?\b/.test(c));
+  const rk=iR<0?'':String(x[iR]??'').trim();if(!g.rek&&rk!=='#N/A')g.rek=rk;                             
   g.trx+=iT<0?1:toNum(x[iT]);g.amt+=toNum(x[iA]);g.saldo=Math.max(g.saldo,toNum(x[iS]))}
  return[...G.values()].map(g=>{const[pot,min]=tier(g.amt),rew=pot>0&&g.saldo>=min?pot:0;
   return{...g,pot,min,rew,st:rew>0?'DIBERIKAN':'TIDAK DIBERIKAN'}}).sort((a,b)=>b.amt-a.amt)}
@@ -243,8 +245,8 @@ function gambarMer(d){const jml=(a,k)=>a.reduce((x,r)=>x+r[k],0),dapat=d.filter(
  const top=[...data].sort((a,b)=>b.amt-a.amt).slice(0,10);
  chart('cm',{type:'bar',data:{labels:top.map(r=>r.merchant),datasets:[{data:top.map(r=>r.amt),backgroundColor:'#0E9488',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:4,maxRotation:0,callback:v=>new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v)}}}}});
  table($('#t2'),[{k:'cabang',l:'Cabang',s:1},{k:'mer',l:'Jumlah merchant',n:1},{k:'trx',l:'Jumlah transaksi',n:1,f:r=>num(r.trx)},{k:'amt',l:'Amount transaksi',n:1,f:r=>rp(r.amt)},{k:'pot',l:'Potensi reward',n:1,f:r=>rp(r.pot)},{k:'rew',l:'Reward diberikan',n:1,f:r=>rp(r.rew)}],cab);
- table($('#t1'),[{k:'merchant',l:'Merchant'},{k:'cabang',l:'Cabang',s:1},{k:'trx',l:'Jumlah transaksi',n:1,f:r=>num(r.trx)},{k:'amt',l:'Amount transaksi',n:1,f:r=>rp(r.amt)},{k:'pot',l:'Potensi reward',n:1,f:r=>rp(r.pot)},{k:'saldo',l:'Saldo',n:1,f:r=>rp(r.saldo)},{k:'min',l:'Saldo minimum',n:1,f:r=>rp(r.min)},{k:'rew',l:'Reward diberikan',n:1,f:r=>rp(r.rew)},{k:'st',l:'Status',s:1,f:r=>chip(r.st)}],data);
- $('#ex').onclick=()=>dl('hasil_reward_merchant.xlsx',[['Detail Merchant',data.map(r=>({Merchant:r.merchant,Cabang:r.cabang,'Jumlah Transaksi':r.trx,'Amount Transaksi':r.amt,'Potensi Reward':r.pot,Saldo:r.saldo,'Saldo Minimum':r.min,'Reward Diberikan':r.rew,Status:r.st}))],['Per Cabang',cab.map(c=>({Cabang:c.cabang,'Jumlah Merchant':c.mer,'Jumlah Transaksi':c.trx,'Amount Transaksi':c.amt,'Potensi Reward':c.pot,'Reward Diberikan':c.rew}))]])}
+ table($('#t1'),[{k:'merchant',l:'Merchant'},{k:'cabang',l:'Cabang',s:1},{k:'trx',l:'Jumlah transaksi',n:1,f:r=>num(r.trx)},{k:'amt',l:{k:'amt',l:'Amount transaksi',n:1,f:r=>rp(r.amt)},{k:'rek',l:'Rek Syariah'},{k:'pot',l:'Potensi reward',n:1,f:r=>rp(r.pot)},{k:'saldo',,l:'Saldo',n:1,f:r=>rp(r.saldo)},{k:'min',l:'Saldo minimum',n:1,f:r=>rp(r.min)},{k:'rew',l:'Reward diberikan',n:1,f:r=>rp(r.rew)},{k:'st',l:'Status',s:1,f:r=>chip(r.st)}],data);
+ $('#ex').onclick=()=>dl('hasil_reward_merchant.xlsx',[['Detail Merchant',data.map(r=>({Merchant:r.merchant,Cabang:r.cabang,'Jumlah Transaksi':r.trx,'Amount Transaksi':r.amt,'Rek Syariah':r.rek||'','Potensi Reward':r.pot,Saldo:r.saldo,,'Saldo Minimum':r.min,'Reward Diberikan':r.rew,Status:r.st}))],['Per Cabang',cab.map(c=>({Cabang:c.cabang,'Jumlah Merchant':c.mer,'Jumlah Transaksi':c.trx,'Amount Transaksi':c.amt,'Potensi Reward':c.pot,'Reward Diberikan':c.rew}))]])}
 
 /* ===== Periode (bulan dan tahun) ===== */
 function noBulan(v){if(v instanceof Date)return v.getMonth()+1;const t=String(v??'').trim().toLowerCase();if(/^\d+$/.test(t))return +t;
