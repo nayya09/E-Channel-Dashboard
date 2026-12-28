@@ -105,7 +105,7 @@ const FT=[['aktivasi','Rekap Aktivasi ETB Bale Syariah','Rekapitulasi dan evalua
 ['qris','Dashboard Transaksi QRIS','Monitoring jumlah transaksi (TRX) dan sales volume (SV) QRIS per tahun, bulan, dan cabang.',1],
 ['','Target Akuisisi E-Channel','Target dan prediksi akuisisi, transaksi, dan volume per cabang.',0]];
 function hub(){set(`<section class=hero><div><h1>Pilih fitur dashboard</h1><p>Satu pintu untuk semua monitoring dan perhitungan reward. Pilih fitur yang ingin dibuka.</p></div></section>
-<div class=w><p class=m></p><div class=grid style="margin-top:-20px">${FT.map(([k,t,d,r])=>r?`<a class=f href="#${k}"><h3>${t}</h3><p>${d}</p><i>Buka dashboard</i></a>`:`<div class="f s"><h3>${t}</h3><p>${d}</p><i style="color:var(--m)">Segera hadir</i></div>`).join('')}</div></div>`)}
+<div class=w><p class=m></p><div class=grid style="margin-top:-20px">${FT.map(([k,t,d,r])=>r?`<a class=f href="#${k}"><h3>${t}</h3><p>${d}</p><i>Buka dashboard</i></a>`:`<div class="f s"><h3>${t}</h3><p>${d}</p><i style="color:var(--m)">Soon from nay</i></div>`).join('')}</div></div>`)}
 const V={'':hub,aktivasi:pAkt,merchant:pMer,qris:pQris};
 function go(){(V[location.hash.slice(1)]||hub)();scrollTo(0,0)}addEventListener('hashchange',go);
 
