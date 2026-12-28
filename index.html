@@ -378,5 +378,12 @@ const atur=updateAdminControls;
 updateAdminControls=()=>{atur();ganti.hidden=ADMIN};
 $('#adminLogout').addEventListener('click',()=>{ganti.hidden=false});
 $('#adminLogin').addEventListener('click',()=>{ganti.hidden=ADMIN});
+ /* Keterangan waktu data Microsoft Forms di Rekap Aktivasi (viewer) */
+const lihatAsli=lihat;
+lihat=async(k,h)=>{await lihatAsli(k,h);
+ if(k!=='akt'||ADMIN||location.hash.slice(1)!==h||!PUB?.akt)return;
+ const t=PUB.akt.d.reduce((m,r)=>r.ts?Math.max(m,new Date(r.ts).getTime()):m,0);if(!t)return;
+ const w=new Date(t),z={timeZone:'Asia/Jakarta'};
+ $('#v .w > p.m').textContent=`Data telah diperbarui berdasarkan data Microsoft Forms pada ${w.toLocaleDateString('id-ID',{...z,day:'2-digit',month:'2-digit',year:'numeric'})} pukul ${w.toLocaleTimeString('en-GB',z)} WIB`};
 updateAdminControls();refreshLastUpload();go();pintu.showModal();langkah(false);
 </script></body></html>
