@@ -385,5 +385,23 @@ lihat=async(k,h)=>{await lihatAsli(k,h);
  const t=PUB.akt.d.reduce((m,r)=>r.ts?Math.max(m,new Date(r.ts).getTime()):m,0);if(!t)return;
  const w=new Date(t),z={timeZone:'Asia/Jakarta'};
  $('#v .w > p.m').textContent=`Data telah diperbarui berdasarkan data Microsoft Forms pada ${w.toLocaleDateString('id-ID',{...z,day:'2-digit',month:'2-digit',year:'numeric'})} pukul ${w.toLocaleTimeString('en-GB',z)} WIB`};
-updateAdminControls();refreshLastUpload();go();pintu.showModal();langkah(false);
+ /* ===== Kolom Rek Syariah di Reward Merchant ===== */
+const procMerAsli=procMer;
+procMer=r=>{const hasil=procMerAsli(r);if(r.agg)return hasil;
+ const bersih=v=>String(v??'').replace(/\s+/g,' ').trim();
+ const hi=r.findIndex(x=>x.some(v=>bersih(v).toLowerCase()==='merchant name')),h=r[hi].map(v=>bersih(v).toLowerCase());
+ let iR=h.findIndex(c=>c.includes('rek')&&c.includes('syariah'));if(iR<0)iR=h.findIndex(c=>c.includes('rek'));
+ if(iR<0)return hasil;
+ const iN=h.indexOf('merchant name'),iB=h.findIndex(c=>c==='month'||c==='bulan'),iY=h.findIndex(c=>c==='year'||c==='tahun'),R={};
+ for(const x of r.slice(hi+1)){const rek=bersih(x[iR]),k=(iY<0?0:toNum(x[iY]))+'|'+(iB<0?0:noBulan(x[iB]))+'|'+bersih(x[iN]).toUpperCase();if(rek&&rek!=='#N/A'&&!R[k])R[k]=rek}
+ return hasil.map(g=>({...g,rek:R[g.tahun+'|'+g.bulan+'|'+g.merchant.toUpperCase()]||''}))};
+let REK={};
+const tableAsli=table;
+table=(host,cols,data,size)=>{if(cols[0].k==='merchant'){REK=Object.fromEntries(data.map(r=>[r.merchant,r.rek||'']));
+  cols=cols.flatMap(c=>c.k==='amt'?[c,{k:'rek',l:'Rek Syariah'}]:[c])}
+ tableAsli(host,cols,data,size)};
+const dlAsli=dl;
+dl=(nama,sheets)=>{if(nama==='hasil_reward_merchant.xlsx')sheets[0][1]=sheets[0][1].map(r=>Object.fromEntries(Object.entries(r).flatMap(e=>e[0]==='Amount Transaksi'?[e,['Rek Syariah',REK[r.Merchant]||'']]:[e])));
+ dlAsli(nama,sheets)};
+ updateAdminControls();refreshLastUpload();go();pintu.showModal();langkah(false);
 </script></body></html>
