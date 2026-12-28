@@ -31,6 +31,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{background:#EEF2F7;t
 .chip{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#E4ECF7;white-space:nowrap}.chip.V{background:#E3F4F2;color:#0A6B62}.chip.X{background:#FDE8DD;color:#C2410C}.chip.D{background:#FBF3D9;color:#7A5B00}
 .pg{display:flex;justify-content:space-between;align-items:center;color:var(--m);font-size:13px;margin-top:8px}.pg button{font:inherit;padding:5px 12px;border:1px solid var(--l);border-radius:8px;background:#fff;cursor:pointer}
 body:not(.admin-mode) #ex{display:none!important}.btn:disabled{opacity:.45;cursor:default}
+#adminPassword,#adminLogin{display:none!important}
+#pintu{border:0;border-radius:20px;padding:0;width:min(380px,92vw);box-shadow:0 24px 60px rgba(10,42,74,.35);overflow:hidden}
+#pintu::backdrop{background:rgba(10,42,74,.88)}
+#pintu header{background:var(--n);border-bottom:3px solid var(--g);color:#fff;padding:24px;text-align:center}
+#pintu header b{background:var(--t);padding:6px 12px;border-radius:8px}#pintu h2{margin:14px 0 0;font-size:20px}
+#pintu .isi{display:grid;gap:12px;padding:24px}#pintu .btn{width:100%;padding:13px}#pintu input{width:100%}
+#pintu .polos{background:#fff;color:var(--n);border:1px solid var(--l)}#pintu p{margin:0;color:#C2410C;font-size:13px;font-weight:700}
 a.back{color:var(--t);font-weight:600;text-decoration:none}
 </style></head><body>
 <header class="top"><a href="#" class="brand"><b>BSN</b><span>Bank Syariah Nasional<small>Dashboard Internal</small></span></a>
@@ -282,7 +289,7 @@ async function cek(){await muat;const m=await idbGet('uploadMeta')||{};
  simpan.disabled=![['activation','akt'],['merchant','mer'],['qris','qris']].some(([u,k])=>m[u]&&m[u].at>(PUB?.[k]?.at||0))&&!(m.sourceCif&&m.sourceCif.at>(PUB?.at||0))}
 const info=document.createElement('div');info.className='admin-only';info.setAttribute('role','status');
 info.style.cssText='width:100%;padding:12px 24px;background:#FBF3D9;color:#5C4300;font-weight:700';
-info.textContent='';
+info.textContent='Setelah upload, klik Simpan ke Server supaya viewer bisa melihat. Data yang dikirim terbuka untuk umum (dummy saja).';
 const kabar=t=>info.textContent=t;
 const simpanLokal=saveUpload;
 saveUpload=async(...a)=>{await simpanLokal(...a);kabar('Upload tersimpan di browser ini, tapi BELUM terlihat viewer. Klik Simpan ke Server.');simpan.disabled=false};
@@ -311,5 +318,24 @@ refreshLastUpload=async()=>{if(ADMIN)return statusAsli();await muat;
  if(!ADMIN)$('#lastUpload').textContent=PUB?'Data per '+new Date(PUB.at).toLocaleString('id-ID'):'Belum ada data'};
 for(const id of['#adminLogin','#adminLogout']){const asli=$(id).onclick;
  $(id).onclick=()=>{const sebelum=ADMIN;asli();if(sebelum!==ADMIN){refreshLastUpload();go()}}}
-updateAdminControls();refreshLastUpload();go();
+/* ===== Layar masuk: pilih Viewer atau Admin ===== */
+const pintu=document.createElement('dialog');pintu.id='pintu';pintu.setAttribute('aria-labelledby','jp');
+pintu.innerHTML=`<header><b>BSN</b><h2 id=jp>Masuk ke Dashboard</h2></header>
+<div class=isi id=pilih><button type=button class=btn id=jadiViewer>Masuk sebagai Viewer</button><button type=button class="btn polos" id=jadiAdmin>Login Admin</button></div>
+<div class=isi id=sandi hidden><input type=password id=pw placeholder="Password admin" aria-label="Password admin"><p id=salah role=alert></p><button type=button class=btn id=masuk>Masuk</button><button type=button class="btn polos" id=kembali>Kembali</button></div>`;
+document.body.append(pintu);
+const langkah=admin=>{$('#pilih').hidden=admin;$('#sandi').hidden=!admin;$('#pw').value='';$('#salah').textContent='';if(admin)$('#pw').focus()};
+$('#jadiViewer').onclick=()=>pintu.close();
+$('#jadiAdmin').onclick=()=>langkah(true);
+$('#kembali').onclick=()=>langkah(false);
+$('#masuk').onclick=()=>{$('#adminPassword').value=$('#pw').value;$('#adminLogin').click();
+ if(ADMIN)pintu.close();else{$('#salah').textContent='Password salah';$('#pw').select()}};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#masuk').click()};
+const ganti=document.createElement('button');ganti.type='button';ganti.className='btn';ganti.textContent='Login Admin';
+ganti.onclick=()=>{pintu.showModal();langkah(true)};$('#adminLogout').before(ganti);
+const atur=updateAdminControls;
+updateAdminControls=()=>{atur();ganti.hidden=ADMIN};
+$('#adminLogout').addEventListener('click',()=>{ganti.hidden=false});
+$('#adminLogin').addEventListener('click',()=>{ganti.hidden=ADMIN});
+updateAdminControls();refreshLastUpload();go();pintu.showModal();langkah(false);
 </script></body></html>
