@@ -38,6 +38,8 @@ body:not(.admin-mode) #ex{display:none!important}.btn:disabled{opacity:.45;curso
 #pintu header b{background:var(--t);padding:6px 12px;border-radius:8px}#pintu h2{margin:14px 0 0;font-size:20px}
 #pintu .isi{display:grid;gap:12px;padding:24px}#pintu .btn{width:100%;padding:13px}#pintu input{width:100%}
 #pintu .polos{background:#fff;color:var(--n);border:1px solid var(--l)}#pintu p{margin:0;color:#C2410C;font-size:13px;font-weight:700}
+.k{display:flex;flex-wrap:wrap;gap:14px}.k div{flex:1 0 180px;padding:16px 20px}.k b{white-space:nowrap;margin-bottom:4px}
+th,td{padding:11px 14px}td.n{white-space:nowrap}
 a.back{color:var(--t);font-weight:600;text-decoration:none}
 </style></head><body>
 <header class="top"><a href="#" class="brand"><b>BSN</b><span>Bank Syariah Nasional<small>Dashboard Internal</small></span></a>
@@ -209,21 +211,23 @@ function showAkt(d){const{emp,br}=agg(d);AK={d,emp,br};const c=s=>d.filter(r=>r.
 const tier=a=>a>=250e6?[550e3,125e6]:a>200e6?[450e3,100e6]:a>150e6?[350e3,75e6]:a>100e6?[250e3,50e6]:a>=50e6?[150e3,25e6]:[0,0];
 async function pMer(){set(`<div class=w><a class=back href="#">‹ Semua fitur</a><h1 style="margin-top:8px">Reward Merchant</h1><p class=m>Tiering dari Amount Transaksi; reward diberikan bila saldo mencapai saldo minimum tier.</p>
 <div class="c up"><div><b>Upload data merchant</b><p class=ms id=mm>Kolom: Merchant Name, Jumlah Transaksi, Amount Transaksi, Saldo. Merchant yang sama dijumlah otomatis.</p></div><label class="btn admin-only">Pilih file<input hidden type=file id=fm2 accept=".xlsx,.xls"></label></div><div id=res></div></div>`);
- $('#fm2').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{msg('mm','Memproses...');await tick();const raw=await rows(f),d=procMer(raw);await saveUpload('merchant',f.name,raw);showMer(d);msg('mm',f.name+' berhasil diproses.','ok')}catch(x){msg('mm',x.message,'err')}};
- const saved=await idbGet('upload:merchant');if(saved){showMer(procMer(saved.data));msg('mm',`${saved.file} · upload ${new Date(saved.at).toLocaleString('id-ID')}`,'ok')}}
-function procMer(r){const hi=r.findIndex(x=>x.some(v=>String(v??'').trim().toLowerCase()==='merchant name'));if(hi<0)throw Error('Header "Merchant Name" tidak ditemukan.');
- const h=r[hi].map(x=>String(x??'').replace(/\s+/g,' ').trim().toLowerCase()),ix=n=>h.indexOf(n),iN=ix('merchant name'),iA=ix('amount transaksi'),iS=h.findIndex(c=>c.startsWith('saldo')&&!c.includes('minimum')),iC=ix('kantor cabang'),iT=ix('jumlah transaksi');
+ $('#fm2').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{msg('mm','Memproses...');await tick();const baru=procMer(await rows(f));
+  if(!baru.length)throw Error('Tidak ada data merchant di file ini.');
+  const lama=await dataMer(),hasil=gabung(lama?lama.d:[],baru);await saveUpload('merchant',f.name,{agg:hasil});showMer(hasil,Math.max(...baru.map(periode)));msg('mm',f.name+' berhasil diproses.','ok')}catch(x){msg('mm',x.message,'err')}};
+ showMer([]);const x=await dataMer();if(x){showMer(x.d);msg('mm',`${x.file} · upload ${new Date(x.at).toLocaleString('id-ID')}`,'ok')}}
+function procMer(r){if(r.agg)return r.agg;const hi=r.findIndex(x=>x.some(v=>String(v??'').trim().toLowerCase()==='merchant name'));if(hi<0)throw Error('Header "Merchant Name" tidak ditemukan.');
+ const h=r[hi].map(x=>String(x??'').replace(/\s+/g,' ').trim().toLowerCase()),ix=n=>h.indexOf(n),iN=ix('merchant name'),iA=ix('amount transaksi'),iS=h.findIndex(c=>c.startsWith('saldo')&&!c.includes('minimum')),iC=ix('kantor cabang'),iT=ix('jumlah transaksi'),iB=h.findIndex(c=>c==='month'||c==='bulan'),iY=h.findIndex(c=>c==='year'||c==='tahun');
  if(iA<0)throw Error('Kolom "Amount Transaksi" tidak ditemukan.');if(iS<0)throw Error('Kolom saldo tidak ditemukan.');
  /* Merchant yang sama dijumlah dulu, baru dihitung tier reward-nya */
  const G=new Map();
  for(const x of r.slice(hi+1)){const nama=String(x[iN]??'').replace(/\s+/g,' ').trim();
   if(!nama||/^(grand )?total\b/i.test(nama))continue;
-  const k=nama.toUpperCase();let g=G.get(k);if(!g){g={merchant:nama,cabang:'',trx:0,amt:0,saldo:0};G.set(k,g)}
+  const bulan=iB<0?0:noBulan(x[iB]),tahun=iY<0?0:toNum(x[iY]),k=tahun+'|'+bulan+'|'+nama.toUpperCase();let g=G.get(k);if(!g){g={merchant:nama,bulan,tahun,cabang:'',trx:0,amt:0,saldo:0};G.set(k,g)}
   const c=iC<0?'':String(x[iC]??'').trim();if(!g.cabang&&c!=='#N/A')g.cabang=c;
   g.trx+=iT<0?1:toNum(x[iT]);g.amt+=toNum(x[iA]);g.saldo=Math.max(g.saldo,toNum(x[iS]))}
  return[...G.values()].map(g=>{const[pot,min]=tier(g.amt),rew=pot>0&&g.saldo>=min?pot:0;
   return{...g,pot,min,rew,st:rew>0?'DIBERIKAN':'TIDAK DIBERIKAN'}}).sort((a,b)=>b.amt-a.amt)}
-function showMer(d){const jml=(a,k)=>a.reduce((x,r)=>x+r[k],0),dapat=d.filter(r=>r.rew>0).length;
+function gambarMer(d){const jml=(a,k)=>a.reduce((x,r)=>x+r[k],0),dapat=d.filter(r=>r.rew>0).length;
  const data=d.map(r=>({...r,cabang:r.cabang||'Tidak diketahui'}));
  const cab=Object.values(data.reduce((o,r)=>{const c=o[r.cabang]||(o[r.cabang]={cabang:r.cabang,mer:0,trx:0,amt:0,pot:0,rew:0});c.mer++;for(const k of['trx','amt','pot','rew'])c[k]+=r[k];return o},Object.create(null))).sort((a,b)=>b.rew-a.rew||b.amt-a.amt);
  const tiers=[['Rp 250.000.000 ke atas',250e6],['> Rp 200.000.000',200000001],['> Rp 150.000.000',150000001],['> Rp 100.000.000',100000001],['Rp 50.000.000 - Rp 100.000.000',50e6],['Di bawah Rp 50.000.000',0]];
@@ -237,10 +241,27 @@ function showMer(d){const jml=(a,k)=>a.reduce((x,r)=>x+r[k],0),dapat=d.filter(r=
  const P=[...document.querySelectorAll('#res .pn')],B=[...document.querySelectorAll('#res [data-t]')];
  B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.classList.toggle('on',x===b));P.forEach((p,i)=>p.hidden=i!==+b.dataset.t)});
  const top=[...data].sort((a,b)=>b.amt-a.amt).slice(0,10);
- chart('cm',{type:'bar',data:{labels:top.map(r=>r.merchant),datasets:[{data:top.map(r=>r.amt),backgroundColor:'#0E9488',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:4}}}}});
+ chart('cm',{type:'bar',data:{labels:top.map(r=>r.merchant),datasets:[{data:top.map(r=>r.amt),backgroundColor:'#0E9488',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:4,maxRotation:0,callback:v=>new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v)}}}}});
  table($('#t2'),[{k:'cabang',l:'Cabang',s:1},{k:'mer',l:'Jumlah merchant',n:1},{k:'trx',l:'Jumlah transaksi',n:1,f:r=>num(r.trx)},{k:'amt',l:'Amount transaksi',n:1,f:r=>rp(r.amt)},{k:'pot',l:'Potensi reward',n:1,f:r=>rp(r.pot)},{k:'rew',l:'Reward diberikan',n:1,f:r=>rp(r.rew)}],cab);
  table($('#t1'),[{k:'merchant',l:'Merchant'},{k:'cabang',l:'Cabang',s:1},{k:'trx',l:'Jumlah transaksi',n:1,f:r=>num(r.trx)},{k:'amt',l:'Amount transaksi',n:1,f:r=>rp(r.amt)},{k:'pot',l:'Potensi reward',n:1,f:r=>rp(r.pot)},{k:'saldo',l:'Saldo',n:1,f:r=>rp(r.saldo)},{k:'min',l:'Saldo minimum',n:1,f:r=>rp(r.min)},{k:'rew',l:'Reward diberikan',n:1,f:r=>rp(r.rew)},{k:'st',l:'Status',s:1,f:r=>chip(r.st)}],data);
  $('#ex').onclick=()=>dl('hasil_reward_merchant.xlsx',[['Detail Merchant',data.map(r=>({Merchant:r.merchant,Cabang:r.cabang,'Jumlah Transaksi':r.trx,'Amount Transaksi':r.amt,'Potensi Reward':r.pot,Saldo:r.saldo,'Saldo Minimum':r.min,'Reward Diberikan':r.rew,Status:r.st}))],['Per Cabang',cab.map(c=>({Cabang:c.cabang,'Jumlah Merchant':c.mer,'Jumlah Transaksi':c.trx,'Amount Transaksi':c.amt,'Potensi Reward':c.pot,'Reward Diberikan':c.rew}))]])}
+
+/* ===== Periode (bulan dan tahun) ===== */
+function noBulan(v){if(v instanceof Date)return v.getMonth()+1;const t=String(v??'').trim().toLowerCase();if(/^\d+$/.test(t))return +t;
+ const n={jan:1,feb:2,mar:3,apr:4,may:5,mei:5,jun:6,jul:7,aug:8,agu:8,agt:8,sep:9,oct:10,okt:10,nov:11,dec:12,des:12};return n[t.slice(0,3)]||0}
+const periode=r=>(r.tahun||0)*100+(r.bulan||0);
+function gabung(lama,baru){if(baru.every(r=>!periode(r)))return baru;const ada=new Set(baru.map(periode));return lama.filter(r=>periode(r)&&!ada.has(periode(r))).concat(baru)}
+function showMer(d,pilih){const semua=[...new Set(d.map(periode))].sort((a,b)=>b-a),p=semua.includes(pilih)?pilih:semua[0]||0,y=Math.floor(p/100),m=p%100;
+ gambarMer(d.filter(r=>periode(r)===p));
+ const tahun=[...new Set(semua.map(x=>Math.floor(x/100)))],bulan=semua.filter(x=>Math.floor(x/100)===y).map(x=>x%100);
+ const bar=document.createElement('div');bar.className='tools';
+ bar.innerHTML=`<select id=mb aria-label="Bulan">${bulan.map(b=>`<option value=${b} ${b===m?'selected':''}>${b?MO[b-1][1]:'Tanpa bulan'}</option>`).join('')||'<option>Bulan</option>'}</select><select id=mt aria-label="Tahun">${tahun.map(t=>`<option value=${t} ${t===y?'selected':''}>${t||'Tanpa tahun'}</option>`).join('')||'<option>Tahun</option>'}</select>`;
+ $('#res').prepend(bar);
+ $('#mb').onchange=e=>showMer(d,y*100+ +e.target.value);
+ $('#mt').onchange=e=>showMer(d,semua.find(x=>Math.floor(x/100)===+e.target.value))}
+/* Data merchant untuk admin: yang terbaru antara browser ini dan server */
+async function dataMer(){await muat;const f=await idbGet('upload:merchant'),sv=PUB?.mer;
+ if(f&&(!sv||f.at>=sv.at))return{file:f.file,at:f.at,d:procMer(f.data)};return sv||null}
 
 /* ===== Dashboard QRIS ===== */
 const MO=[['JAN','Januari'],['FEB','Februari'],['MAR','Maret'],['APR','April'],['MEI','Mei'],['JUN','Juni'],['JUL','Juli'],['AGT','Agustus'],['SEP','September'],['OKT','Oktober'],['NOV','November'],['DES','Desember']];
@@ -284,7 +305,7 @@ async function lihat(k,h){
  if(ADMIN||location.hash.slice(1)!==h)return;
  const x=PUB&&PUB[k];
  kepala(x?esc(x.file)+', upload '+new Date(x.at).toLocaleString('id-ID'):gagalMuat?'Gagal memuat data. Coba muat ulang halaman.':'Belum ada data dari admin.');
- if(!x)return;
+ if(!x){if(k==='mer')showMer([]);return}
  if(k==='akt')showAkt(revive(x.d));else if(k==='mer')showMer(x.d);else{Q=x.q;QF={y:'2026',mo:'',br:''};drawQ()}}
 for(const[h,k,asli]of[['aktivasi','akt',pAkt],['merchant','mer',pMer],['qris','qris',pQris]])V[h]=()=>{if(!ADMIN)return lihat(k,h);asli();pasang()};
 
