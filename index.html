@@ -30,6 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{background:#EEF2F7;t
 .up{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px dashed #B7C4D6}.ms{margin:4px 0 0;font-weight:600}.err{color:#C2410C}.ok{color:var(--t)}
 .chip{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#E4ECF7;white-space:nowrap}.chip.V{background:#E3F4F2;color:#0A6B62}.chip.X{background:#FDE8DD;color:#C2410C}.chip.D{background:#FBF3D9;color:#7A5B00}
 .pg{display:flex;justify-content:space-between;align-items:center;color:var(--m);font-size:13px;margin-top:8px}.pg button{font:inherit;padding:5px 12px;border:1px solid var(--l);border-radius:8px;background:#fff;cursor:pointer}
+body:not(.admin-mode) #ex{display:none!important}.btn:disabled{opacity:.45;cursor:default}
 a.back{color:var(--t);font-weight:600;text-decoration:none}
 </style></head><body>
 <header class="top"><a href="#" class="brand"><b>BSN</b><span>Bank Syariah Nasional<small>Dashboard Internal</small></span></a>
@@ -258,7 +259,7 @@ async function lihat(k,h){
  kepala(x?esc(x.file)+', upload '+new Date(x.at).toLocaleString('id-ID'):gagalMuat?'Gagal memuat data. Coba muat ulang halaman.':'Belum ada data dari admin.');
  if(!x)return;
  if(k==='akt')showAkt(revive(x.d));else if(k==='mer')showMer(x.d);else{Q=x.q;QF={y:'2026',mo:'',br:''};drawQ()}}
-for(const[h,k,asli]of[['aktivasi','akt',pAkt],['merchant','mer',pMer],['qris','qris',pQris]])V[h]=()=>ADMIN?asli():lihat(k,h);
+for(const[h,k,asli]of[['aktivasi','akt',pAkt],['merchant','mer',pMer],['qris','qris',pQris]])V[h]=()=>{if(!ADMIN)return lihat(k,h);asli();pasang()};
 
 /* Upload terbaru di browser admin; kalau tidak ada, pertahankan yang di server */
 async function ambil(k){const f=await idbGet('upload:'+{akt:'activation',mer:'merchant',qris:'qris'}[k]),lama=PUB&&PUB[k]||null;
@@ -267,17 +268,26 @@ async function ambil(k){const f=await idbGet('upload:'+{akt:'activation',mer:'me
  if(k==='qris')return{...m,q:procQ(f.data)};
  const a=await idbGet('src');return a?{...m,d:procForm(f.data,new Map(a.map(v=>[v[0],v])))}:lama}
 
-function tambahTombol(teks,aksi){const b=document.createElement('button');b.type='button';b.className='btn g admin-only';b.textContent=teks;b.onclick=aksi;$('.adminbar').appendChild(b);return b}
-const kolom=document.createElement('input');kolom.id='tok';kolom.type='password';kolom.className='admin-only';kolom.placeholder='Tempel token GitHub';kolom.autocomplete='off';$('.adminbar').appendChild(kolom);
+const kolom=document.createElement('input');kolom.id='tok';kolom.type='password';kolom.placeholder='Tempel token GitHub';kolom.autocomplete='off';kolom.hidden=true;
 try{kolom.value=localStorage.getItem('bsn-token')||''}catch(e){}
+const simpan=document.createElement('button');simpan.type='button';simpan.className='btn g';simpan.textContent='Simpan ke Server';simpan.disabled=true;
+const kunci=document.createElement('button');kunci.type='button';kunci.textContent='🔑 Token server';
+kunci.style.cssText='background:none;border:0;font:inherit;font-size:13px;color:var(--m);cursor:pointer';
+kunci.onclick=()=>{kolom.hidden=!kolom.hidden;if(!kolom.hidden)kolom.focus()};
+/* Taruh tombol simpan dan token di kotak upload */
+function pasang(){const kartu=[...document.querySelectorAll('.c.up')].pop();if(!kartu)return;
+ const grup=document.createElement('div');grup.style.cssText='display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+ grup.append($('label',kartu),simpan,kunci,kolom);kartu.append(grup);cek()}
+async function cek(){await muat;const m=await idbGet('uploadMeta')||{};
+ simpan.disabled=![['activation','akt'],['merchant','mer'],['qris','qris']].some(([u,k])=>m[u]&&m[u].at>(PUB?.[k]?.at||0))&&!(m.sourceCif&&m.sourceCif.at>(PUB?.at||0))}
 const info=document.createElement('div');info.className='admin-only';info.setAttribute('role','status');
 info.style.cssText='width:100%;padding:12px 24px;background:#FBF3D9;color:#5C4300;font-weight:700';
 info.textContent='Setelah upload, klik Simpan ke Server supaya viewer bisa melihat. Data yang dikirim terbuka untuk umum (dummy saja).';
 const kabar=t=>info.textContent=t;
 const simpanLokal=saveUpload;
-saveUpload=async(...a)=>{await simpanLokal(...a);kabar('Upload tersimpan di browser ini, tapi BELUM terlihat viewer. Klik Simpan ke Server.')};
-const simpan=tambahTombol('Simpan ke Server',async()=>{if(!ADMIN)return;
- const token=kolom.value.trim();if(!token)return kabar('Tempel token di kolom dulu.');
+saveUpload=async(...a)=>{await simpanLokal(...a);kabar('Upload tersimpan di browser ini, tapi BELUM terlihat viewer. Klik Simpan ke Server.');simpan.disabled=false};
+simpan.onclick=async()=>{if(!ADMIN)return;
+ const token=kolom.value.trim();if(!token){kolom.hidden=false;kolom.focus();return kabar('Tempel token dulu, lalu klik Simpan ke Server.')}
  try{localStorage.setItem('bsn-token',token)}catch(e){}
  kabar('Menyimpan...');
  simpan.disabled=true;simpan.textContent='Menyimpan...';
@@ -293,7 +303,7 @@ const simpan=tambahTombol('Simpan ke Server',async()=>{if(!ADMIN)return;
   if(!r.ok)throw Error('Gagal menyimpan ('+r.status+'). Cek izin token: Contents harus Read and write.');
   PUB=JSON.parse(JSON.stringify(p));refreshLastUpload();
   kabar('BERHASIL tersimpan di server ('+new Date(p.at).toLocaleString('id-ID')+'). Viewer: tunggu 1-2 menit lalu refresh.');
- }catch(e){kabar('BELUM tersimpan: '+e.message)}finally{simpan.disabled=false;simpan.textContent='Simpan ke Server'}});
+ }catch(e){kabar('BELUM tersimpan: '+e.message)}finally{simpan.textContent='Simpan ke Server';simpan.disabled=false;cek()}};
 $('.top').after(info);
 
 const statusAsli=refreshLastUpload;
