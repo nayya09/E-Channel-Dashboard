@@ -208,14 +208,21 @@ function showAkt(d){const{emp,br}=agg(d);AK={d,emp,br};const c=s=>d.filter(r=>r.
 /* ===== Reward Merchant ===== */
 const tier=a=>a>=250e6?[550e3,125e6]:a>200e6?[450e3,100e6]:a>150e6?[350e3,75e6]:a>100e6?[250e3,50e6]:a>=50e6?[150e3,25e6]:[0,0];
 async function pMer(){set(`<div class=w><a class=back href="#">‹ Semua fitur</a><h1 style="margin-top:8px">Reward Merchant</h1><p class=m>Tiering dari Amount Transaksi; reward diberikan bila saldo mencapai saldo minimum tier.</p>
-<div class="c up"><div><b>Upload data merchant</b><p class=ms id=mm>File Excel dengan kolom Merchant Name, Amount Transaksi, dan Saldo.</p></div><label class="btn admin-only">Pilih file<input hidden type=file id=fm2 accept=".xlsx,.xls"></label></div><div id=res></div></div>`);
+<div class="c up"><div><b>Upload data merchant</b><p class=ms id=mm>Kolom: Merchant Name, Jumlah Transaksi, Amount Transaksi, Saldo. Merchant yang sama dijumlah otomatis.</p></div><label class="btn admin-only">Pilih file<input hidden type=file id=fm2 accept=".xlsx,.xls"></label></div><div id=res></div></div>`);
  $('#fm2').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{msg('mm','Memproses...');await tick();const raw=await rows(f),d=procMer(raw);await saveUpload('merchant',f.name,raw);showMer(d);msg('mm',f.name+' berhasil diproses.','ok')}catch(x){msg('mm',x.message,'err')}};
  const saved=await idbGet('upload:merchant');if(saved){showMer(procMer(saved.data));msg('mm',`${saved.file} · upload ${new Date(saved.at).toLocaleString('id-ID')}`,'ok')}}
 function procMer(r){const hi=r.findIndex(x=>x.some(v=>String(v??'').trim().toLowerCase()==='merchant name'));if(hi<0)throw Error('Header "Merchant Name" tidak ditemukan.');
  const h=r[hi].map(x=>String(x??'').replace(/\s+/g,' ').trim().toLowerCase()),ix=n=>h.indexOf(n),iN=ix('merchant name'),iA=ix('amount transaksi'),iS=h.findIndex(c=>c.startsWith('saldo')&&!c.includes('minimum')),iC=ix('kantor cabang'),iT=ix('jumlah transaksi');
  if(iA<0)throw Error('Kolom "Amount Transaksi" tidak ditemukan.');if(iS<0)throw Error('Kolom saldo tidak ditemukan.');
- return r.slice(hi+1).filter(x=>{const n=String(x[iN]??'').trim();return n&&!/^(grand )?total\b/i.test(n)}).map(x=>{const amt=toNum(x[iA]),saldo=toNum(x[iS]),[pot,min]=tier(amt),rew=pot>0&&saldo>=min?pot:0;
-  return{merchant:String(x[iN]).trim(),cabang:iC<0?'':String(x[iC]??'').trim(),trx:iT<0?0:toNum(x[iT]),amt,saldo,pot,min,rew,st:rew>0?'DIBERIKAN':'TIDAK DIBERIKAN'}}).sort((a,b)=>b.amt-a.amt)}
+ /* Merchant yang sama dijumlah dulu, baru dihitung tier reward-nya */
+ const G=new Map();
+ for(const x of r.slice(hi+1)){const nama=String(x[iN]??'').replace(/\s+/g,' ').trim();
+  if(!nama||/^(grand )?total\b/i.test(nama))continue;
+  const k=nama.toUpperCase();let g=G.get(k);if(!g){g={merchant:nama,cabang:'',trx:0,amt:0,saldo:0};G.set(k,g)}
+  const c=iC<0?'':String(x[iC]??'').trim();if(!g.cabang&&c!=='#N/A')g.cabang=c;
+  g.trx+=iT<0?1:toNum(x[iT]);g.amt+=toNum(x[iA]);g.saldo=Math.max(g.saldo,toNum(x[iS]))}
+ return[...G.values()].map(g=>{const[pot,min]=tier(g.amt),rew=pot>0&&g.saldo>=min?pot:0;
+  return{...g,pot,min,rew,st:rew>0?'DIBERIKAN':'TIDAK DIBERIKAN'}}).sort((a,b)=>b.amt-a.amt)}
 function showMer(d){const s=k=>d.reduce((a,r)=>a+r[k],0),K=[['Merchant',d.length],['Mendapat reward',d.filter(r=>r.rew>0).length],['Jumlah transaksi',s('trx')],['Total amount',s('amt')],['Potensi reward',s('pot')]];
  $('#res').innerHTML=`<div class=band>Reward yang akan diberikan<b>${rp(s('rew'))}</b>dari potensi ${rp(s('pot'))}</div><div class=k>${K.map(([l,v])=>`<div><b>${num(v)}</b><span>${l}</span></div>`).join('')}</div>
  <div style="text-align:right;margin-bottom:10px"><button class="btn g" id=ex>Unduh Excel</button></div><div class=c id=t1></div>`;
