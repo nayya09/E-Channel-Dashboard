@@ -294,7 +294,7 @@ function drawQ(){const{mons,rows:R}=Q,{y,mo,br}=QF,F=br?R.filter(r=>r.b===br):R,
 /* ===== Simpan ke Server: data.json di repository GitHub ===== */
 const API='https://api.github.com/repos/nayya09/E-Channel-Dashboard/contents/data.json';
 let PUB=null,gagalMuat=false;
-const muat=fetch('data.json?t='+Date.now(),{cache:'no-store'})
+const muat=fetch('data.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(60000)})
  .then(async r=>{if(r.ok)PUB=await r.json();else if(r.status!==404)gagalMuat=true})
  .catch(()=>{gagalMuat=true});
 const revive=d=>d.map(r=>({...r,ts:r.ts&&new Date(r.ts),tglBuka:r.tglBuka&&new Date(r.tglBuka)}));
