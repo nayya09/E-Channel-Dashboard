@@ -406,5 +406,44 @@ const dlAsli=dl;
 dl=(nama,sheets)=>{if(nama==='hasil_reward_merchant.xlsx')sheets[0][1]=sheets[0][1].map(r=>Object.fromEntries(Object.entries(r).flatMap(e=>e[0]==='Amount Transaksi'?[e,['Rek Syariah',REK[r.Merchant]||'']]:[e])));
  dlAsli(nama,sheets)};
  updateAdminControls();refreshLastUpload();go();pintu.showModal();langkah(false);
+ <style>
+:root{--n:#00573D;--t:#00855A;--g:#8CC63F;--bg:#fff;--l:#E3E8E5;--m:#5D6B64;--r:8px}
+body{color:#1F2A25}
+
+.top{background:#fff;border-bottom:3px solid var(--t);padding:14px 32px}
+.brand{color:var(--n)}
+.brand b{background:none;color:var(--t);padding:0;font-size:28px;font-weight:800;text-transform:lowercase}
+.brand b::after{content:"★";font-size:12px;vertical-align:top}
+.brand small,.adminbar .status{color:var(--m)}
+.adminbar .auth{color:var(--n)}
+.btn.g{background:#fff;color:var(--n);border:1px solid var(--t)}
+
+.hero{background:#fff;color:var(--n);padding:48px 24px 44px}
+.hero h1{font-size:36px;text-transform:lowercase}
+.hero p{color:var(--m)}
+
+.grid{margin-top:0!important}
+.f{border:1px solid var(--l);border-top:1px solid var(--l);border-radius:10px}
+.f h3{color:var(--n)}
+a.f:hover{border-color:var(--t);background:#F6FAF7}
+
+h1,.k b{color:var(--n)}
+.k div{border:1px solid var(--l)}
+.band{background:var(--n);color:#E6F2EC;border-left:0}
+.band b{color:#fff}
+th{background:#EEF5F1;color:var(--n)}
+.up{border:1px solid var(--l);background:#F7FAF8}
+.chip{background:#E9EFEC}.chip.V{background:#E0F1E7;color:#00573D}
+
+#pintu::backdrop{background:rgba(0,50,35,.85)}
+#pintu header{background:var(--n);border-bottom:0}
+</style>
+<script>
+/* Warna grafik ikut hijau */
+if(window.Chart)Chart.register({id:'hijau',beforeUpdate(c){
+ const m={'#0A2A4A':'#00573D','#0E9488':'#00855A','#C9A227':'#8CC63F','#C8D3E1':'#D5E5DC'};
+ c.data.datasets.forEach(d=>['backgroundColor','borderColor'].forEach(k=>{const v=d[k];
+  if(Array.isArray(v))d[k]=v.map(x=>m[x]||x);else if(m[v])d[k]=m[v]}))}});
+</script>
 </script></body></html>
 
