@@ -406,4 +406,70 @@ const dlAsli=dl;
 dl=(nama,sheets)=>{if(nama==='hasil_reward_merchant.xlsx')sheets[0][1]=sheets[0][1].map(r=>Object.fromEntries(Object.entries(r).flatMap(e=>e[0]==='Amount Transaksi'?[e,['Rek Syariah',REK[r.Merchant]||'']]:[e])));
  dlAsli(nama,sheets)};
  updateAdminControls();refreshLastUpload();go();pintu.showModal();langkah(false);
+ <!-- ===== TEMA BALE SYARIAH: tempel tepat di atas </body> ===== -->
+<style>
+:root{--n:#06452F;--t:#007A52;--g:#9BD23C;--bg:#F6F8F5;--l:#E2E9E2;--m:#596B60;--r:16px}
+body{background:var(--bg);color:#16291F}
+h1{color:var(--n);letter-spacing:-.02em}
+.top{background:#fff;border-bottom:1px solid var(--l);padding:14px max(24px,calc((100% - 1132px)/2))}
+.brand,.adminbar .auth{color:var(--n)}.adminbar .status,.brand small{color:var(--m)}
+.brand b{background:none;color:var(--t);padding:0;font-size:30px;font-weight:800;letter-spacing:-.06em;text-transform:lowercase}
+.brand b::after{content:"*";color:var(--g)}
+.btn{border-radius:99px;padding:10px 20px}.btn.g{background:var(--g)}
+.btn:hover:not(:disabled){filter:brightness(.93)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+
+/* beranda */
+.bs-hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#043522,#00754D 62%,#6DB98F);color:#fff}
+.bs-hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-90px;height:130px;background:var(--bg);border-radius:50% 50% 0 0;transform:rotate(-2deg)}
+.bs-in{max-width:1180px;margin:auto;padding:60px 24px 116px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.bs-in h2{margin:0 0 16px;font-size:clamp(30px,4.6vw,52px);line-height:1.12;letter-spacing:-.03em;text-transform:lowercase}
+.bs-in p{margin:0;max-width:48ch;color:#E3F3E9;font-size:17px}
+.bs-in img{position:relative;z-index:1;max-width:42%;max-height:300px;border-radius:24px}
+.bs-menu{max-width:1180px;margin:auto;padding:8px 24px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.bs-menu>*{background:#fff;border:1px solid var(--l);border-radius:22px;padding:24px;color:inherit;text-decoration:none;display:flex;flex-direction:column}
+.bs-menu a:hover{border-color:var(--t);box-shadow:0 14px 30px rgba(6,69,47,.13)}
+.bs-menu svg{width:52px;height:52px;padding:12px;border-radius:16px;background:var(--t);color:#fff}
+.bs-menu h3{margin:18px 0 8px;color:var(--n);line-height:1.3}
+.bs-menu p{margin:0 0 20px;color:var(--m);font-size:14px;flex:1}
+.bs-menu b{color:var(--t)}.bs-menu .nanti{background:transparent;border-style:dashed}
+.bs-menu .nanti svg{background:#DDE6DE;color:var(--m)}.bs-menu .nanti b{color:var(--m)}
+
+/* halaman fitur */
+.c{border-radius:18px;padding:22px}
+.up{border:1px solid var(--l);background:linear-gradient(100deg,#EAF5EC,#fff 60%)}
+.k div{border:1px solid var(--l);border-radius:16px}.k b{color:var(--n)}
+.band{border:0;border-radius:22px;padding:28px 32px;color:#DCEFE3;background:linear-gradient(110deg,#043522,#00754D)}
+.band b{color:#fff;font-size:clamp(32px,5vw,46px);letter-spacing:-.02em}
+th{background:#EAF3EC;color:var(--n)}tbody tr:hover{background:#F3F9F4}
+input,select{border-radius:10px;background:#fff}
+.tabs{border-bottom-width:1px}
+
+/* layar masuk */
+#pintu::backdrop{background:rgba(4,53,34,.9)}
+#pintu header{border:0;background:linear-gradient(135deg,#043522,#007A52)}
+#pintu header b{background:none;font-size:34px;text-transform:lowercase;letter-spacing:-.05em}
+
+@media(max-width:700px){.bs-in{flex-direction:column;align-items:flex-start;padding-top:36px}.bs-in img{max-width:100%}}
+</style>
+<script>
+(()=>{
+const ikon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IK=[ikon('M7 3h10v18H7zM10 18h4M9.5 10l2 2 3.5-4'),
+ ikon('M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7C9 2 5 5 8 7M12 7c3-5 7-2 4 0'),
+ ikon('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 19v1'),
+ ikon('M4 20V10M10 20V4M16 20v-7M22 20H2')];
+V['']=()=>set(`<section class=bs-hero><div class=bs-in><div><h2>aktivasi, transaksi, dan reward dalam satu dashboard</h2><p>Pantau aktivasi Bale Syariah, hitung reward merchant, dan lihat transaksi QRIS tiap cabang.</p></div>
+<img src="hero.png" alt="" onerror="this.remove()"></div></section>
+<div class=bs-menu>${FT.map(([k,t,d,r],i)=>r?`<a href="#${k}">${IK[i]}<h3>${t}</h3><p>${d}</p><b>Buka dashboard</b></a>`:`<div class=nanti>${IK[i]}<h3>${t}</h3><p>${d}</p><b>Soon from nay</b></div>`).join('')}</div>`);
+
+/* warna grafik ikut tema */
+const W={'#0A2A4A':'#06452F','#0E9488':'#1E9E68','#C9A227':'#9BD23C','#C8D3E1':'#CFE3D5'};
+const ganti=v=>Array.isArray(v)?v.map(ganti):W[v]||v;
+const asli=chart;
+chart=(id,cfg)=>{cfg.data.datasets.forEach(s=>{for(const k of['backgroundColor','borderColor'])if(s[k])s[k]=ganti(s[k])});asli(id,cfg)};
+
+if(!V[location.hash.slice(1)]||!location.hash.slice(1))go();
+})();
+</script>
 </script></body></html>
