@@ -453,6 +453,43 @@ if(window.Chart)Chart.register({id:'hijau',beforeUpdate(c){
  c.data.datasets.forEach(d=>['backgroundColor','borderColor'].forEach(k=>{const v=d[k];
   if(Array.isArray(v))d[k]=v.map(x=>m[x]||x);else if(m[v])d[k]=m[v]}))}});
 </script>
+<style>
+.hero{background:#fff;border-bottom:1px solid var(--l);padding:32px 28px}
+.hero>div{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.hero img{height:110px;padding-right:32px;border-right:1px solid var(--l)}
+.hero h1{color:#006845}.hero p{color:var(--m)}
+.grid{margin-top:0!important}
+.menu{display:flex;gap:4px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--l);padding:0 28px}
+.menu a{padding:12px 16px;text-decoration:none;color:var(--m);font-weight:600;border-bottom:3px solid transparent}
+.menu a:hover{color:var(--n);background:#F1F7F4}
+.menu a.on{color:var(--n);border-color:var(--t)}
+.f{display:flex;flex-direction:column;align-items:flex-start}.f p{flex:1}
+.f small{color:var(--m);margin-top:10px;font-size:12px}
+@media(max-width:600px){.hero img{height:80px;border:0;padding:0}}
+</style>
+<script>
+/* Menu pindah fitur */
+const menu=document.createElement('nav');menu.className='menu';
+menu.innerHTML=[['','Beranda'],['aktivasi','Aktivasi ETB'],['merchant','Reward Merchant'],['qris','QRIS']].map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
+$('.top').after(menu);
+const tandai=()=>menu.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href').slice(1)===location.hash.slice(1)));
+addEventListener('hashchange',tandai);tandai();
 
+/* Logo dan tanggal data di beranda */
+const berandaAsli=V[''];
+V['']=()=>{berandaAsli();
+ $('.hero>div').innerHTML='<img src="logo_bsn.png" alt="Bank Syariah Nasional"><section><h1>Pilih fitur dashboard</h1><p>Monitoring aktivasi, reward merchant, dan transaksi QRIS.</p></section>';
+ muat.then(()=>{for(const[h,k]of[['aktivasi','akt'],['merchant','mer'],['qris','qris']]){const a=$(`a.f[href="#${h}"]`);
+  if(a&&!$('small',a)&&PUB?.[k])a.insertAdjacentHTML('beforeend',`<small>Data per ${new Date(PUB[k].at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</small>`)}})};
+if(!V[location.hash.slice(1)]||!location.hash.slice(1))V['']();
+
+/* Pilihan jumlah baris di semua tabel */
+const tabelDasar=table;
+table=(host,cols,data,size=15)=>{const gambar=n=>{tabelDasar(host,cols,data,n);
+  const s=document.createElement('select');s.setAttribute('aria-label','Jumlah baris');
+  s.innerHTML=[...new Set([size,50,100])].map(v=>`<option value=${v}>${v} baris</option>`).join('');
+  s.value=n;s.onchange=()=>gambar(+s.value);$('.tools',host).append(s)};
+ gambar(size)};
+</script>
 </body></html>
 
