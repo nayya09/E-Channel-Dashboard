@@ -491,5 +491,25 @@ table=(host,cols,data,size=15)=>{const gambar=n=>{tabelDasar(host,cols,data,n);
   s.value=n;s.onchange=()=>gambar(+s.value);$('.tools',host).append(s)};
  gambar(size)};
 </script>
+ <style>
+/* Logo mentok kiri */
+.hero>div{max-width:none;margin:0;justify-content:flex-start}
+
+/* Area kartu fitur jadi hijau */
+.hero+.w{background:#00573D;max-width:none;min-height:65vh;padding:32px 28px}
+.hero+.w .f{background:#fff;border:0}
+.hero+.w a.f:hover{box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.hero+.w .f.s{opacity:.85}
+
+/* Logo baru di header dan layar masuk */
+.brand .logo{height:52px;padding-right:12px;border-right:1px solid var(--l)}
+.brand small{font-size:14px;font-weight:600}
+#pintu header{background:#fff;color:#00573D;border-bottom:3px solid #00855A}
+#pintu header .logo{height:96px}
+</style>
+<script>
+document.querySelectorAll('.brand b,#pintu header b').forEach(b=>b.outerHTML='<img class=logo src="logo_bsn.png" alt="Bank Syariah Nasional">');
+$('.brand span').innerHTML='<small>Dashboard Internal</small>';
+</script>
 </body></html>
 
