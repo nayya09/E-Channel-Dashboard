@@ -186,7 +186,7 @@ function showAkt(d){const{emp,br}=agg(d);AK={d,emp,br};const c=s=>d.filter(r=>r.
  <div class=k>${K.map(([l,v])=>`<div><b>${num(v)}</b><span>${l}</span></div>`).join('')}</div>
  <div class=tabs>${['Ringkasan','Pegawai','Cabang','Detail CIF'].map((t,i)=>`<button data-t=${i} class="${i?'':'on'}">${t}</button>`).join('')}<button class="btn g" id=ex style="margin-left:auto">Unduh Excel</button></div>
  <div class=pn><div class=g2><div class=c><b>Status CIF</b><div class=ch><canvas id=c1></canvas></div></div><div class=c><b>10 cabang teratas (aktivasi valid)</b><div class=ch><canvas id=c2></canvas></div></div>
- <div class=c><b>Aktivasi valid per cluster</b><div class=ch><canvas id=c3></canvas></div></div><div class=c><b>Distribusi prioritas (K1-K9)</b><div class=ch><canvas id=c4></canvas></div></div></div>
+ <div class=c><b>Aktivasi valid per cluster</b><div class=ch><canvas id=c3></canvas></div></div></div>
  <div class=c><b>Top 1 pegawai per cabang</b><div id=t4></div></div></div>
  <div class=pn hidden><div class=c id=t1></div></div><div class=pn hidden><div class=c id=t2></div></div><div class=pn hidden><div class=c id=t3></div></div>`;
  const P=[...document.querySelectorAll('.pn')];document.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs [data-t]').forEach(x=>x.classList.toggle('on',x===b));P.forEach((p,i)=>p.hidden=i!==+b.dataset.t)});
@@ -195,7 +195,6 @@ function showAkt(d){const{emp,br}=agg(d);AK={d,emp,br};const c=s=>d.filter(r=>r.
  const tp=br.slice(0,10);chart('c2',{type:'bar',data:{labels:tp.map(b=>b.cabang),datasets:[{data:tp.map(b=>b.valid),backgroundColor:'#0A2A4A',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
  const cl=['A','B','C','D',CFG.unmapped],pr=[1,2,3,4,5,6,7,8,9];
  chart('c3',{type:'bar',data:{labels:cl,datasets:[{data:cl.map(x=>d.filter(r=>r.valid&&r.cluster===x).length),backgroundColor:'#0E9488',borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}});
- chart('c4',{type:'bar',data:{labels:pr.map(p=>'K'+p),datasets:[{label:'Valid',data:pr.map(p=>d.filter(r=>r.valid&&r.prio===p).length),backgroundColor:'#0E9488',borderRadius:4},{label:'Total cocok',data:pr.map(p=>d.filter(r=>r.found&&r.prio===p).length),backgroundColor:'#C8D3E1',borderRadius:4}]},options:{maintainAspectRatio:false}});
  const top1=[...emp.filter(e=>e.valid>0).reduce((m,e)=>m.has(e.cabang)?m:m.set(e.cabang,e),new Map()).values()];
  table($('#t4'),[{k:'cabang',l:'Cabang'},{k:'cluster',l:'Cluster'},{k:'pegawai',l:'Pegawai teratas'},{k:'nip',l:'NIP'},{k:'valid',l:'Aktivasi valid',n:1}],top1,10);
  table($('#t1'),[{k:'nip',l:'NIP'},{k:'pegawai',l:'Pegawai'},{k:'jabatan',l:'Jabatan'},{k:'cabang',l:'Cabang',s:1},{k:'cluster',l:'Cluster',s:1},{k:'target',l:'Target individu',n:1,f:r=>nf(r.target)},{k:'total',l:'Total input',n:1},{k:'valid',l:'Aktivasi valid',n:1},{k:'ach',l:'Achievement',n:1,f:r=>ach(r.ach)},{k:'st',l:'Status',s:1,f:r=>chip(r.st)},{k:'reward',l:'Estimasi reward',n:1,f:r=>rp(r.reward)}],emp);
